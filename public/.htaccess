@@ -1,0 +1,20 @@
+# .htaccess for public directory (if document root is set to public/)
+# This file is only needed if cPanel document root points to public/
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Redirect to index.php if file/directory doesn't exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Security: Prevent directory listing
+Options -Indexes
+
+# Security: Protect sensitive files (Apache 2.4 syntax)
+<FilesMatch "^(\.env|composer\.(json|lock))">
+    Require all denied
+</FilesMatch>
+

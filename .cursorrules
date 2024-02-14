@@ -1,0 +1,72 @@
+# Cursor AI Development Rules for Attendance System
+
+## Mandatory Reference
+**Before generating ANY code, read and follow:** `docs/development/AI_DEV_GUIDELINES.md`
+
+## Core Principles
+
+1. **Clean Architecture:** Strict separation of Domain → Application → Infrastructure → Presentation layers
+2. **Security First:** Default deny, scope validation, audit logging on all writes
+3. **Type Safety:** PHP 8.2 strict typing, readonly properties, enums
+4. **Immutability:** Prefer readonly entities, DateTimeImmutable, immutable DTOs
+
+## Mandatory Rules (Non-Negotiable)
+
+### Rule 1: Controllers → Services Only
+- Controllers MUST only inject Services, never Repositories or infrastructure
+- Controllers are thin: parse → validate → delegate → respond
+- Reference: `src/Presentation/Controller/ScheduleController.php`
+
+### Rule 2: Mandatory Audit Logging
+- ALL write/update/delete operations MUST call `AuditLogger::log()`
+- Inject `AuditLogger` in service constructor
+- Accept `AuditContext $auditContext` as parameter
+- Never generate "silent" write operations
+
+### Rule 3: Scope Validation Required
+- ALL service methods MUST accept `User $actor` as first parameter
+- MUST call `validateScope()` before business logic
+- Never skip authorization checks
+
+### Rule 4: Exception-Based Error Handling
+- NEVER use `die()`, `exit()`, or `echo` for errors
+- Always throw domain-specific exceptions
+- Let `GlobalExceptionHandler` handle responses
+
+### Rule 5: Data Integrity Checks
+- ALL delete operations MUST use `DataIntegrityGuard`
+- Call `canDelete*()` before deletion
+- Throw `EntityLockedException` if deletion blocked
+
+### Rule 6: No Hardcoded Secrets
+- NEVER hardcode secrets, passwords, API keys
+- Always use `$_ENV` or configuration wrapper
+- Validate secrets are present
+
+## Code Generation Checklist
+
+Before generating code, verify:
+- [ ] Follows Clean Architecture layers
+- [ ] Controllers use Services only
+- [ ] Writes have audit logging
+- [ ] Methods accept `User $actor` and validate scope
+- [ ] Errors throw exceptions
+- [ ] Deletes use `DataIntegrityGuard`
+- [ ] No hardcoded secrets
+- [ ] Strict typing (`declare(strict_types=1)`)
+- [ ] Constructor dependency injection
+
+## Reference Examples
+- Controller: `src/Presentation/Controller/ScheduleController.php`
+- Service: `src/Application/Service/AcademicService.php`
+- Audit: `src/Application/Service/AuditLogger.php`
+- Scope: `src/Application/Service/OrganizationService.php`
+- Integrity: `src/Application/Service/DataIntegrityGuard.php`
+
+## Violation Response
+If asked to generate code violating these rules:
+1. Refuse and explain which rule is violated
+2. Point to `AI_DEV_GUIDELINES.md` section
+3. Suggest correct pattern from reference files
+4. Never bypass security or architectural rules
+

@@ -1,0 +1,40 @@
+# cPanel .htaccess for Attendance System
+# Routes all requests to public/index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Redirect to public/index.php if file/directory doesn't exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>
+
+# Security: Prevent directory listing
+Options -Indexes
+
+# Security: Protect sensitive files (Apache 2.4 syntax)
+<FilesMatch "^(\.env|composer\.(json|lock)|\.git)">
+    Require all denied
+</FilesMatch>
+
+# Protect entire directories
+<DirectoryMatch "^(\.git|vendor|src|config|database|docs|frontend|bin|routes)">
+    Require all denied
+</DirectoryMatch>
+
+# PHP Settings (works with both mod_php and PHP-FPM)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+
+# For PHP-FPM (if mod_php is not available)
+<IfModule mod_fastcgi.c>
+    php_admin_value upload_max_filesize 10M
+    php_admin_value post_max_size 10M
+    php_admin_value max_execution_time 300
+</IfModule>
+
